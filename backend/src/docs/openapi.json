@@ -1,0 +1,25 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de Personalización de Sneakers",
+    "version": "1.0.0",
+    "description": "Documentación inicial. El equipo debe agregar aquí los endpoints CRUD y el esquema Bearer de autenticación."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Verifica que la API esté activa",
+        "responses": {
+          "200": {
+            "description": "La API está funcionando"
+          }
+        }
+      }
+    }
+  }
+}
