@@ -33,8 +33,20 @@ export function consultarPedidos() {
   return solicitar('/pedidos');
 }
 
-export function consultarDisenos() {
-  return solicitar('/disenos');
+export function consultarDisenos(incluirInactivos = false) {
+  return solicitar(`/disenos${incluirInactivos ? '?incluirInactivos=true' : ''}`);
+}
+
+export function crearDiseno(diseno) {
+  return solicitar('/disenos', { method: 'POST', body: JSON.stringify(diseno) });
+}
+
+export function actualizarDiseno(id, diseno) {
+  return solicitar(`/disenos/${id}`, { method: 'PUT', body: JSON.stringify(diseno) });
+}
+
+export function eliminarDiseno(id) {
+  return solicitar(`/disenos/${id}`, { method: 'DELETE' });
 }
 
 export function crearPedido(pedido) {

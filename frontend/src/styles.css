@@ -91,6 +91,12 @@ td:last-child, th:last-child { padding-right: 24px; }
 
 .seccion-formulario { margin-top: 28px; padding-bottom: 23px; }
 .seccion-formulario .encabezado-seccion { padding-bottom: 19px; }
+.panel-disenos { margin-top: 28px; scroll-margin-top: 20px; }
+.estado-vacio-compacto { padding: 35px 20px; }
+.formulario-diseno { padding: 21px 0 23px; border-top: 1px solid #eff0ed; }
+.encabezado-formulario-diseno { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px 18px; }
+.encabezado-formulario-diseno h3 { margin: 4px 0 0; color: #303a31; font-size: 1rem; }
+.nota-selector { color: #778277; font-size: .73rem; }
 .formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; padding: 0 24px; }
 .formulario label { display: grid; gap: 7px; color: #4b554b; font-size: .78rem; font-weight: 600; }
 .formulario input, .formulario select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #e2e6e0; border-radius: 7px; outline: none; background: #fff; color: #313b32; font-size: .82rem; }
@@ -128,6 +134,7 @@ td:last-child, th:last-child { padding-right: 24px; }
   .tarjeta-resumen { min-height: 69px; padding: 10px 14px; }
   .resumen-icono { width: 38px; height: 38px; flex-basis: 38px; }
   .encabezado-seccion { padding: 18px 16px; }
+  .encabezado-formulario-diseno { align-items: flex-start; flex-direction: column; padding-right: 16px; padding-left: 16px; }
   .encabezado-seccion h2 { font-size: 1.05rem; }
   .contador { font-size: .65rem; }
   td, th { padding: 0 13px; }

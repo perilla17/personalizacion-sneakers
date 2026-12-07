@@ -3,7 +3,7 @@
   "info": {
     "title": "API de Personalización de Sneakers",
     "version": "1.1.0",
-    "description": "Consulta de diseños disponibles y operaciones CRUD de pedidos."
+    "description": "Gestión de diseños y operaciones CRUD de pedidos."
   },
   "servers": [{ "url": "http://localhost:3000" }],
   "paths": {
@@ -24,6 +24,36 @@
           "description": "Si es true, también incluye diseños inactivos."
         }],
         "responses": { "200": { "description": "Lista de diseños" } }
+      },
+      "post": {
+        "summary": "Registra un diseño para pedidos",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DisenoEntrada" } } }
+        },
+        "responses": {
+          "201": { "description": "Diseño registrado" },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" }
+        }
+      }
+    },
+    "/api/disenos/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "summary": "Consulta un diseño",
+        "responses": { "200": { "description": "Diseño encontrado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+      },
+      "put": {
+        "summary": "Actualiza un diseño o cambia su disponibilidad",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DisenoEntrada" } } }
+        },
+        "responses": { "200": { "description": "Diseño actualizado" }, "400": { "$ref": "#/components/responses/ErrorValidacion" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+      },
+      "delete": {
+        "summary": "Elimina un diseño sin pedidos relacionados",
+        "responses": { "200": { "description": "Diseño eliminado" }, "404": { "$ref": "#/components/responses/NoEncontrado" }, "409": { "description": "El diseño tiene pedidos asociados" } }
       }
     },
     "/api/pedidos": {
@@ -69,6 +99,17 @@
   },
   "components": {
     "schemas": {
+      "DisenoEntrada": {
+        "type": "object",
+        "required": ["nombre", "estilo", "colores", "precioBase"],
+        "properties": {
+          "nombre": { "type": "string", "maxLength": 100 },
+          "estilo": { "type": "string", "maxLength": 80 },
+          "colores": { "type": "string", "maxLength": 120 },
+          "precioBase": { "type": "number", "exclusiveMinimum": 0 },
+          "estado": { "type": "string", "enum": ["activo", "inactivo"], "default": "activo" }
+        }
+      },
       "PedidoEntrada": {
         "type": "object",
         "required": ["cliente", "disenoId", "talla", "fecha"],
@@ -87,8 +128,8 @@
         "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se puede pedir un diseño inactivo." }, "errores": { "type": "object", "additionalProperties": { "type": "string" } } } } } }
       },
       "NoEncontrado": {
-        "description": "Pedido no encontrado",
-        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se encontró el pedido." } } } } }
+        "description": "Pedido o diseño no encontrado",
+        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se encontró el registro." } } } } }
       }
     }
   }

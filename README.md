@@ -4,7 +4,7 @@ Aplicación full-stack para registrar y gestionar pedidos de personalización de
 
 ## Estado de esta base
 
-Incluye el CRUD de pedidos, la consulta de diseños activos y una pantalla para listar, registrar, editar y eliminar pedidos. La autenticación real continúa pendiente.
+Incluye el CRUD de pedidos, la gestión de diseños para alimentar el selector y pantallas para listar, registrar, editar y eliminar ambos registros. La autenticación real continúa pendiente.
 
 ## Requisitos
 
@@ -61,7 +61,8 @@ La interfaz usa `disenoId` en las peticiones y la API lo relaciona con `pedidos.
 - `PUT /api/pedidos/:id`
 - `DELETE /api/pedidos/:id`
 - `GET /api/disenos` (solo activos; selector de pedidos)
-- `GET /api/disenos?incluirInactivos=true` (consulta también los inactivos)
+- `GET /api/disenos?incluirInactivos=true` (catálogo de diseños)
+- `GET /api/disenos/:id`, `POST /api/disenos`, `PUT /api/disenos/:id` y `DELETE /api/disenos/:id`
 
 El cuerpo para crear o editar un pedido es JSON:
 
@@ -97,15 +98,11 @@ Antes de guardar, la API comprueba que el diseño exista y esté activo. Si est�
 - `fecha`: fecha del pedido
 - `estado`: `pendiente`, `en_proceso`, `completado` o `cancelado`
 
-La base de datos define las tablas, la relación por `diseno_id`, el precio positivo y los estados permitidos. La API de pedidos comprueba que el diseño exista y esté activo. Todavía no hay una pantalla ni endpoints para crear diseños: el selector muestra los diseños activos ya registrados en la base.
+La base de datos define las tablas, la relación por `diseno_id`, el precio positivo y los estados permitidos. La API de pedidos comprueba que el diseño exista y esté activo. Desde la sección **Diseños** puedes crear diseños activos, que aparecerán inmediatamente en el selector de pedidos. Los diseños vinculados a pedidos no se pueden borrar; se pueden marcar como inactivos para conservar el historial.
 
 ## Rutas pendientes
 
-El CRUD de pedidos ya está implementado. Queda pendiente desarrollar el CRUD de diseños si se necesita gestionarlos desde la aplicación:
-
-- `POST /api/disenos`
-- `PUT /api/disenos/:id`
-- `DELETE /api/disenos/:id`
+El CRUD de pedidos y el catálogo CRUD de diseños ya están implementados.
 
 Las rutas de negocio deberán requerir token Bearer cuando se conecte Supabase Auth. El endpoint de salud puede permanecer público para verificar que la API inició.
 
