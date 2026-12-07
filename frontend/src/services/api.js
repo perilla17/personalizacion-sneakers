@@ -9,3 +9,42 @@ export async function consultarEstadoApi() {
 
   return respuesta.json();
 }
+
+async function solicitar(ruta, opciones = {}) {
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}`, {
+      ...opciones,
+      headers: { 'Content-Type': 'application/json', ...opciones.headers }
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Comprueba que la API esté iniciada.');
+  }
+
+  const datos = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    const detalle = datos.errores ? Object.values(datos.errores).join(' ') : '';
+    throw new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
+  }
+  return datos;
+}
+
+export function consultarPedidos() {
+  return solicitar('/pedidos');
+}
+
+export function consultarDisenos() {
+  return solicitar('/disenos');
+}
+
+export function crearPedido(pedido) {
+  return solicitar('/pedidos', { method: 'POST', body: JSON.stringify(pedido) });
+}
+
+export function actualizarPedido(id, pedido) {
+  return solicitar(`/pedidos/${id}`, { method: 'PUT', body: JSON.stringify(pedido) });
+}
+
+export function eliminarPedido(id) {
+  return solicitar(`/pedidos/${id}`, { method: 'DELETE' });
+}

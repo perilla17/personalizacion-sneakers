@@ -1,10 +1,10 @@
 # Personalización de Sneakers
 
-Base inicial para la actividad de desarrollo full-stack. El repositorio separa el cliente React del servidor Express y crea una base SQLite con las dos entidades del caso.
+Aplicación full-stack para registrar y gestionar pedidos de personalización de sneakers. El repositorio separa el cliente React del servidor Express y usa SQLite para guardar diseños y pedidos.
 
 ## Estado de esta base
 
-La estructura y la conexión inicial están preparadas. El servidor expone `/api/health` y `/api/docs`; las operaciones CRUD, la autenticación real y las pantallas de gestión quedan para que el equipo las implemente en sus ramas.
+Incluye el CRUD de pedidos, la consulta de diseños activos y una pantalla para listar, registrar, editar y eliminar pedidos. La autenticación real continúa pendiente.
 
 ## Requisitos
 
@@ -47,10 +47,35 @@ npm run dev
 
 - Cliente: `http://localhost:5173`
 - API: `http://localhost:3000/api/health`
-- Documentación inicial: `http://localhost:3000/api/docs`
+- Documentación interactiva: `http://localhost:3000/api/docs`
 - Base SQLite: se crea automáticamente en `backend/data/sneakers.sqlite`
 
-La página inicial consulta `/api/health` y muestra si el servidor responde.
+La aplicación consulta la API y muestra el estado de conexión, el resumen de pedidos, una tabla de seguimiento y el formulario de registro y edición.
+
+## Pedidos
+
+La interfaz usa `disenoId` en las peticiones y la API lo relaciona con `pedidos.diseno_id` en SQLite.
+
+- `GET /api/pedidos` y `GET /api/pedidos/:id`
+- `POST /api/pedidos`
+- `PUT /api/pedidos/:id`
+- `DELETE /api/pedidos/:id`
+- `GET /api/disenos` (solo activos; selector de pedidos)
+- `GET /api/disenos?incluirInactivos=true` (consulta también los inactivos)
+
+El cuerpo para crear o editar un pedido es JSON:
+
+```json
+{
+  "cliente": "Camila Rodríguez",
+  "disenoId": 1,
+  "talla": "38",
+  "fecha": "2026-12-07",
+  "estado": "pendiente"
+}
+```
+
+Antes de guardar, la API comprueba que el diseño exista y esté activo. Si está inactivo responde HTTP 400 con `No se puede pedir un diseño inactivo.`; si no existe, informa que el diseño no existe. Los errores de validación incluyen el detalle del campo. La documentación interactiva está en `http://localhost:3000/api/docs`.
 
 ## Modelo acordado
 
@@ -72,20 +97,15 @@ La página inicial consulta `/api/health` y muestra si el servidor responde.
 - `fecha`: fecha del pedido
 - `estado`: `pendiente`, `en_proceso`, `completado` o `cancelado`
 
-La base de datos ya define las tablas, la relación por `diseno_id`, el precio positivo y los estados permitidos. El endpoint de pedidos deberá comprobar también que el diseño exista y esté activo. Se recomienda bloquear la eliminación de diseños que ya estén vinculados a pedidos, conservando el historial.
+La base de datos define las tablas, la relación por `diseno_id`, el precio positivo y los estados permitidos. La API de pedidos comprueba que el diseño exista y esté activo. Todavía no hay una pantalla ni endpoints para crear diseños: el selector muestra los diseños activos ya registrados en la base.
 
-## Rutas CRUD que el equipo debe implementar
+## Rutas pendientes
 
-Para las dos entidades, acuerden estas rutas antes de repartir el trabajo:
+El CRUD de pedidos ya está implementado. Queda pendiente desarrollar el CRUD de diseños si se necesita gestionarlos desde la aplicación:
 
-- `GET /api/disenos` y `GET /api/disenos/:id`
 - `POST /api/disenos`
 - `PUT /api/disenos/:id`
 - `DELETE /api/disenos/:id`
-- `GET /api/pedidos` y `GET /api/pedidos/:id`
-- `POST /api/pedidos`
-- `PUT /api/pedidos/:id`
-- `DELETE /api/pedidos/:id`
 
 Las rutas de negocio deberán requerir token Bearer cuando se conecte Supabase Auth. El endpoint de salud puede permanecer público para verificar que la API inició.
 

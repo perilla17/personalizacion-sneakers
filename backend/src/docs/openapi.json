@@ -2,23 +2,93 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de Personalización de Sneakers",
-    "version": "1.0.0",
-    "description": "Documentación inicial. El equipo debe agregar aquí los endpoints CRUD y el esquema Bearer de autenticación."
+    "version": "1.1.0",
+    "description": "Consulta de diseños disponibles y operaciones CRUD de pedidos."
   },
-  "servers": [
-    {
-      "url": "http://localhost:3000"
-    }
-  ],
+  "servers": [{ "url": "http://localhost:3000" }],
   "paths": {
     "/api/health": {
       "get": {
         "summary": "Verifica que la API esté activa",
+        "responses": { "200": { "description": "La API está funcionando" } }
+      }
+    },
+    "/api/disenos": {
+      "get": {
+        "summary": "Lista los diseños activos disponibles para pedidos",
+        "parameters": [{
+          "name": "incluirInactivos",
+          "in": "query",
+          "required": false,
+          "schema": { "type": "boolean" },
+          "description": "Si es true, también incluye diseños inactivos."
+        }],
+        "responses": { "200": { "description": "Lista de diseños" } }
+      }
+    },
+    "/api/pedidos": {
+      "get": {
+        "summary": "Lista los pedidos con el nombre del diseño asociado",
+        "responses": { "200": { "description": "Lista de pedidos" } }
+      },
+      "post": {
+        "summary": "Registra un pedido para un diseño activo",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PedidoEntrada" } } }
+        },
         "responses": {
-          "200": {
-            "description": "La API está funcionando"
-          }
+          "201": { "description": "Pedido registrado" },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" }
         }
+      }
+    },
+    "/api/pedidos/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "summary": "Consulta un pedido",
+        "responses": { "200": { "description": "Pedido encontrado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+      },
+      "put": {
+        "summary": "Actualiza un pedido y verifica que su diseño esté activo",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PedidoEntrada" } } }
+        },
+        "responses": {
+          "200": { "description": "Pedido actualizado" },
+          "400": { "$ref": "#/components/responses/ErrorValidacion" },
+          "404": { "$ref": "#/components/responses/NoEncontrado" }
+        }
+      },
+      "delete": {
+        "summary": "Elimina un pedido",
+        "responses": { "200": { "description": "Pedido eliminado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PedidoEntrada": {
+        "type": "object",
+        "required": ["cliente", "disenoId", "talla", "fecha"],
+        "properties": {
+          "cliente": { "type": "string", "maxLength": 120 },
+          "disenoId": { "type": "integer", "example": 1 },
+          "talla": { "type": "string", "maxLength": 20 },
+          "fecha": { "type": "string", "format": "date" },
+          "estado": { "type": "string", "enum": ["pendiente", "en_proceso", "completado", "cancelado"], "default": "pendiente" }
+        }
+      }
+    },
+    "responses": {
+      "ErrorValidacion": {
+        "description": "Datos inválidos o diseño inactivo/inexistente",
+        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se puede pedir un diseño inactivo." }, "errores": { "type": "object", "additionalProperties": { "type": "string" } } } } } }
+      },
+      "NoEncontrado": {
+        "description": "Pedido no encontrado",
+        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se encontró el pedido." } } } } }
       }
     }
   }
