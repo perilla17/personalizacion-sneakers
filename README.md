@@ -1,10 +1,10 @@
-# Personalización de Sneakers
+# NoeKicks · Personalización de Sneakers
 
-Aplicación full-stack para registrar y gestionar pedidos de personalización de sneakers. El repositorio separa el cliente React del servidor Express y usa SQLite para guardar diseños y pedidos.
+Aplicación full-stack para gestionar diseños y pedidos de personalización de sneakers. El proyecto usa React, Express y SQLite, con una interfaz de estética gamer neón adaptada al taller NoeKicks.
 
 ## Estado de esta base
 
-Incluye el CRUD de pedidos, la gestión de diseños para alimentar el selector y pantallas para listar, registrar, editar y eliminar ambos registros. La autenticación real continúa pendiente.
+Incluye CRUD de pedidos y diseños, autenticación con Supabase, acceso de administrador, documentación OpenAPI y una colección de Postman para recorrer la API.
 
 ## Requisitos
 
@@ -35,7 +35,7 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-Por ahora no hace falta completar las variables de Supabase: la autenticación está pendiente. No subas los archivos `.env` a GitHub. El `.gitignore` ya los excluye; sí se pueden versionar los archivos `.env.example` sin credenciales reales.
+Completa las variables de Supabase descritas abajo. No subas archivos .env ni claves secretas a GitHub. El cliente usa solo la clave publicable; nunca pongas la clave service_role en el frontend.
 
 ## Iniciar cliente y servidor
 
@@ -100,11 +100,33 @@ Antes de guardar, la API comprueba que el diseño exista y esté activo. Si est�
 
 La base de datos define las tablas, la relación por `diseno_id`, el precio positivo y los estados permitidos. La API de pedidos comprueba que el diseño exista y esté activo. Desde la sección **Diseños** puedes crear diseños activos, que aparecerán inmediatamente en el selector de pedidos. Los diseños vinculados a pedidos no se pueden borrar; se pueden marcar como inactivos para conservar el historial.
 
-## Rutas pendientes
+## Acceso y autorización
 
-El CRUD de pedidos y el catálogo CRUD de diseños ya están implementados.
+Las rutas de pedidos y diseños requieren un token válido de Supabase y el rol de administrador (app_metadata.role = "admin"). El endpoint de salud y la documentación OpenAPI quedan públicos. La aplicación no permite que una persona se asigne el rol desde el registro.
 
-Las rutas de negocio deberán requerir token Bearer cuando se conecte Supabase Auth. El endpoint de salud puede permanecer público para verificar que la API inició.
+1. Crea o usa un proyecto de Supabase.
+2. Copia el URL del proyecto y la clave publicable en backend/.env (SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY) y en frontend/.env (VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY).
+3. Reinicia el servidor con npm run dev.
+4. Registra una cuenta desde la pantalla de acceso. Si Supabase pide confirmación, confirma el correo.
+5. En el SQL Editor de Supabase, asigna el rol a la cuenta del integrante que administrará el sistema. Sustituye el correo de ejemplo por el correo autorizado:
+
+~~~sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'admin@ejemplo.com';
+~~~
+
+Cierra sesión y vuelve a entrar para renovar el token con el rol actualizado. La API verifica cada token con Supabase y el backend lee el rol desde app_metadata, que no puede cambiarse desde el formulario público. El resto de las cuentas recibe HTTP 403.
+
+Mantén SUPABASE_SERVICE_ROLE_KEY fuera del cliente y del repositorio. La aplicación no necesita esa clave para validar sesiones.
+
+## Documentación y Postman
+
+- OpenAPI/Swagger: http://localhost:3000/api/docs
+- Colección importable: backend/src/docs/postman-collection.json
+- Base URL local de la API: http://localhost:3000
+
+En Postman, define baseUrl, supabaseUrl, supabasePublishableKey, email y password en las variables de la colección. Ejecuta primero Iniciar sesión (Supabase); la respuesta guarda accessToken para las solicitudes privadas. Luego prueba salud, diseños y pedidos. Las solicitudes de negocio requieren una sesión con rol de administrador.
 
 ## Organización sugerida
 
@@ -120,9 +142,12 @@ backend/src/database/      Esquema SQL
 backend/src/docs/          OpenAPI inicial
 ```
 
-## Seguridad
+## Seguridad y revisión antes de entregar
 
-- Mantén credenciales solo en archivos `.env` locales.
-- Usa `.env.example` para mostrar nombres de variables sin sus valores privados.
-- No subas `node_modules`, archivos de base de datos ni tokens.
-- Antes de entregar, implementen la verificación del token en backend y la protección de rutas privadas del frontend.
+- Mantén credenciales privadas solo en archivos .env locales; los archivos .env.example no llevan valores reales.
+- El middleware del servidor verifica el token de Supabase; React solo oculta pantallas, no reemplaza la autorización del backend.
+- Las rutas de diseños y pedidos requieren rol admin; salud y Swagger permanecen públicos.
+- CORS permite solo el origen declarado en FRONTEND_ORIGIN; el JSON tiene un límite de 20 KB y la API agrega encabezados de seguridad.
+- La validación de datos existente conserva los límites y reglas del proyecto.
+- Ejecuta las comprobaciones del proyecto antes de integrar: npm test --workspace=backend y npm run build --workspace=frontend.
+- Revisa que el archivo .env no aparezca en los cambios con git status antes de hacer push.

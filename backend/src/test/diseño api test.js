@@ -1,6 +1,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
+process.env.NODE_ENV = 'test';
+process.env.AUTH_TEST_BYPASS = 'true';
 process.env.DB_PATH = ':memory:';
 
 let servidor;

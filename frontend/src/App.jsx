@@ -14,7 +14,7 @@ const estados = [
   ['cancelado', 'Cancelado']
 ];
 
-function App() {
+function App({ session, onCerrarSesion }) {
   const [pedidos, setPedidos] = useState([]);
   const [disenos, setDisenos] = useState([]);
   const [todosDisenos, setTodosDisenos] = useState([]);
@@ -176,9 +176,9 @@ function App() {
   return (
     <main className="pagina">
       <header className="barra-superior">
-        <a className="marca" href="#inicio" aria-label="Inicio de Sneakers Studio">
-          <span className="marca-icono">S</span>
-          <span>Sneakers<span className="marca-suave">Studio</span></span>
+        <a className="marca" href="#inicio" aria-label="Inicio de NoeKicks">
+          <span className="marca-icono" aria-hidden="true">N</span>
+          <span>Noe<span className="marca-suave">Kicks</span></span>
         </a>
         <nav aria-label="Navegación principal">
           <a href="#pedidos" className="nav-activo">Pedidos</a>
@@ -187,13 +187,17 @@ function App() {
         <span className={`conexion conexion-${estadoApi}`} role="status">
           <span className="estado-punto" />{estadoApi === 'conectada' ? 'Conectado' : estadoApi === 'consultando' ? 'Conectando' : 'Sin conexión'}
         </span>
+        <div className="sesion-usuario">
+          <span title={session?.user?.email}>{session?.user?.email || 'Administrador'}</span>
+          <button type="button" onClick={onCerrarSesion}>Cerrar sesión</button>
+        </div>
       </header>
 
       <section className="hero" id="inicio">
         <div>
-          <span className="etiqueta">TALLER DE PERSONALIZACIÓN</span>
-          <h1>Pedidos</h1>
-          <p>Organiza cada par personalizado desde el diseño hasta la entrega.</p>
+          <span className="etiqueta">NOEKICKS · CUSTOM SNEAKERS</span>
+          <h1>Tu próximo par empieza aquí</h1>
+          <p>Gestiona pedidos y diseños personalizados en un solo espacio.</p>
         </div>
         <a className="boton boton-principal" href="#formulario-pedido" onClick={() => cancelarEdicion()}>
           <span aria-hidden="true">＋</span> Registrar pedido
@@ -315,7 +319,7 @@ function App() {
         </div>
       </section>
 
-      <footer className="pie"><span>PERSONALIZACIÓN DE SNEAKERS</span><span>Diseños activos disponibles: {disenos.length}</span></footer>
+      <footer className="pie"><span>NOEKICKS · PERSONALIZACIÓN DE SNEAKERS</span><span>Diseños activos: {disenos.length}</span></footer>
     </main>
   );
 }

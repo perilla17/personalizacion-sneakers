@@ -2,98 +2,321 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de Personalización de Sneakers",
-    "version": "1.1.0",
-    "description": "Gestión de diseños y operaciones CRUD de pedidos."
+    "version": "1.2.0",
+    "description": "API para gestionar diseños y pedidos de NoeKicks. Las rutas de negocio exigen token Bearer de Supabase y rol de administrador."
   },
-  "servers": [{ "url": "http://localhost:3000" }],
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
   "paths": {
     "/api/health": {
       "get": {
         "summary": "Verifica que la API esté activa",
-        "responses": { "200": { "description": "La API está funcionando" } }
+        "responses": {
+          "200": {
+            "description": "La API está funcionando",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string"
+                    },
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
       }
     },
     "/api/disenos": {
       "get": {
         "summary": "Lista los diseños activos disponibles para pedidos",
-        "parameters": [{
-          "name": "incluirInactivos",
-          "in": "query",
-          "required": false,
-          "schema": { "type": "boolean" },
-          "description": "Si es true, también incluye diseños inactivos."
-        }],
-        "responses": { "200": { "description": "Lista de diseños" } }
+        "parameters": [
+          {
+            "name": "incluirInactivos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Si es true, también incluye diseños inactivos."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de diseños"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       },
       "post": {
         "summary": "Registra un diseño para pedidos",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DisenoEntrada" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisenoEntrada"
+              }
+            }
+          }
         },
         "responses": {
-          "201": { "description": "Diseño registrado" },
-          "400": { "$ref": "#/components/responses/ErrorValidacion" }
+          "201": {
+            "description": "Diseño registrado"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorValidacion"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
         }
       }
     },
     "/api/disenos/{id}": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
       "get": {
         "summary": "Consulta un diseño",
-        "responses": { "200": { "description": "Diseño encontrado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+        "responses": {
+          "200": {
+            "description": "Diseño encontrado"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       },
       "put": {
         "summary": "Actualiza un diseño o cambia su disponibilidad",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DisenoEntrada" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisenoEntrada"
+              }
+            }
+          }
         },
-        "responses": { "200": { "description": "Diseño actualizado" }, "400": { "$ref": "#/components/responses/ErrorValidacion" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+        "responses": {
+          "200": {
+            "description": "Diseño actualizado"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorValidacion"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       },
       "delete": {
         "summary": "Elimina un diseño sin pedidos relacionados",
-        "responses": { "200": { "description": "Diseño eliminado" }, "404": { "$ref": "#/components/responses/NoEncontrado" }, "409": { "description": "El diseño tiene pedidos asociados" } }
+        "responses": {
+          "200": {
+            "description": "Diseño eliminado"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "description": "El diseño tiene pedidos asociados"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       }
     },
     "/api/pedidos": {
       "get": {
         "summary": "Lista los pedidos con el nombre del diseño asociado",
-        "responses": { "200": { "description": "Lista de pedidos" } }
+        "responses": {
+          "200": {
+            "description": "Lista de pedidos"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       },
       "post": {
         "summary": "Registra un pedido para un diseño activo",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PedidoEntrada" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEntrada"
+              }
+            }
+          }
         },
         "responses": {
-          "201": { "description": "Pedido registrado" },
-          "400": { "$ref": "#/components/responses/ErrorValidacion" }
+          "201": {
+            "description": "Pedido registrado"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorValidacion"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
         }
       }
     },
     "/api/pedidos/{id}": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
       "get": {
         "summary": "Consulta un pedido",
-        "responses": { "200": { "description": "Pedido encontrado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+        "responses": {
+          "200": {
+            "description": "Pedido encontrado"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       },
       "put": {
         "summary": "Actualiza un pedido y verifica que su diseño esté activo",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PedidoEntrada" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEntrada"
+              }
+            }
+          }
         },
         "responses": {
-          "200": { "description": "Pedido actualizado" },
-          "400": { "$ref": "#/components/responses/ErrorValidacion" },
-          "404": { "$ref": "#/components/responses/NoEncontrado" }
+          "200": {
+            "description": "Pedido actualizado"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorValidacion"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
         }
       },
       "delete": {
         "summary": "Elimina un pedido",
-        "responses": { "200": { "description": "Pedido eliminado" }, "404": { "$ref": "#/components/responses/NoEncontrado" } }
+        "responses": {
+          "200": {
+            "description": "Pedido eliminado"
+          },
+          "401": {
+            "description": "Falta un token Bearer válido."
+          },
+          "403": {
+            "description": "La cuenta no tiene el rol de administrador."
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "503": {
+            "description": "No se pudo verificar la sesión con Supabase."
+          }
+        }
       }
     }
   },
@@ -101,36 +324,129 @@
     "schemas": {
       "DisenoEntrada": {
         "type": "object",
-        "required": ["nombre", "estilo", "colores", "precioBase"],
+        "required": [
+          "nombre",
+          "estilo",
+          "colores",
+          "precioBase"
+        ],
         "properties": {
-          "nombre": { "type": "string", "maxLength": 100 },
-          "estilo": { "type": "string", "maxLength": 80 },
-          "colores": { "type": "string", "maxLength": 120 },
-          "precioBase": { "type": "number", "exclusiveMinimum": 0 },
-          "estado": { "type": "string", "enum": ["activo", "inactivo"], "default": "activo" }
+          "nombre": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "estilo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "colores": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "precioBase": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          }
         }
       },
       "PedidoEntrada": {
         "type": "object",
-        "required": ["cliente", "disenoId", "talla", "fecha"],
+        "required": [
+          "cliente",
+          "disenoId",
+          "talla",
+          "fecha"
+        ],
         "properties": {
-          "cliente": { "type": "string", "maxLength": 120 },
-          "disenoId": { "type": "integer", "example": 1 },
-          "talla": { "type": "string", "maxLength": 20 },
-          "fecha": { "type": "string", "format": "date" },
-          "estado": { "type": "string", "enum": ["pendiente", "en_proceso", "completado", "cancelado"], "default": "pendiente" }
+          "cliente": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "disenoId": {
+            "type": "integer",
+            "example": 1
+          },
+          "talla": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "en_proceso",
+              "completado",
+              "cancelado"
+            ],
+            "default": "pendiente"
+          }
         }
       }
     },
     "responses": {
       "ErrorValidacion": {
         "description": "Datos inválidos o diseño inactivo/inexistente",
-        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se puede pedir un diseño inactivo." }, "errores": { "type": "object", "additionalProperties": { "type": "string" } } } } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "mensaje": {
+                  "type": "string",
+                  "example": "No se puede pedir un diseño inactivo."
+                },
+                "errores": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "NoEncontrado": {
         "description": "Pedido o diseño no encontrado",
-        "content": { "application/json": { "schema": { "type": "object", "properties": { "mensaje": { "type": "string", "example": "No se encontró el registro." } } } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "mensaje": {
+                  "type": "string",
+                  "example": "No se encontró el registro."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Usa el access_token de Supabase y una cuenta con app_metadata.role = admin."
       }
     }
-  }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
 }
