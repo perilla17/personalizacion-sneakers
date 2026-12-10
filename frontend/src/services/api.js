@@ -24,7 +24,10 @@ async function solicitar(ruta, opciones = {}) {
   const datos = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) {
     const detalle = datos.errores ? Object.values(datos.errores).join(' ') : '';
-    throw new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
+    const error = new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
+    error.estado = respuesta.status;
+    error.errores = datos.errores;
+    throw error;
   }
   return datos;
 }

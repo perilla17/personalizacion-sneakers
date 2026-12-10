@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   consultarDisenos, consultarEstadoApi, consultarPedidos,
-  crearPedido, actualizarPedido, eliminarPedido,
-  crearDiseno, actualizarDiseno, eliminarDiseno
+  crearPedido, actualizarPedido, eliminarPedido
 } from './services/api.js';
+import DisenosPanel from './components/DisenosPanel.jsx';
 
 const pedidoVacio = { cliente: '', disenoId: '', talla: '', fecha: '', estado: 'pendiente' };
-const disenoVacio = { nombre: '', estilo: '', colores: '', precioBase: '', estado: 'activo' };
 const estados = [
   ['pendiente', 'Pendiente'],
   ['en_proceso', 'En proceso'],
@@ -17,11 +16,8 @@ const estados = [
 function App() {
   const [pedidos, setPedidos] = useState([]);
   const [disenos, setDisenos] = useState([]);
-  const [todosDisenos, setTodosDisenos] = useState([]);
   const [pedido, setPedido] = useState(pedidoVacio);
-  const [diseno, setDiseno] = useState(disenoVacio);
   const [pedidoEditando, setPedidoEditando] = useState(null);
-  const [disenoEditando, setDisenoEditando] = useState(null);
   const [estadoApi, setEstadoApi] = useState('consultando');
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -30,12 +26,11 @@ function App() {
   const cargarDatos = useCallback(async () => {
     setCargando(true);
     try {
-      const [listaPedidos, listaDisenos, listaTodosDisenos] = await Promise.all([
-        consultarPedidos(), consultarDisenos(), consultarDisenos(true)
+      const [listaPedidos, listaDisenos] = await Promise.all([
+        consultarPedidos(), consultarDisenos()
       ]);
       setPedidos(listaPedidos);
       setDisenos(listaDisenos);
-      setTodosDisenos(listaTodosDisenos);
       setEstadoApi('conectada');
     } catch (error) {
       setEstadoApi('desconectada');
@@ -63,10 +58,6 @@ function App() {
 
   function cambiarCampo(event) {
     setPedido((actual) => ({ ...actual, [event.target.name]: event.target.value }));
-  }
-
-  function cambiarCampoDiseno(event) {
-    setDiseno((actual) => ({ ...actual, [event.target.name]: event.target.value }));
   }
 
   function editarPedido(item) {
@@ -118,55 +109,6 @@ function App() {
       const resultado = await eliminarPedido(item.id);
       setMensaje({ tipo: 'exito', texto: resultado.mensaje });
       if (pedidoEditando === item.id) cancelarFormularioSinLimpiarMensaje();
-      await cargarDatos();
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error.message });
-    }
-  }
-
-  function editarDiseno(item) {
-    setDisenoEditando(item.id);
-    setDiseno({
-      nombre: item.nombre,
-      estilo: item.estilo,
-      colores: item.colores,
-      precioBase: String(item.precioBase),
-      estado: item.estado
-    });
-    setMensaje(null);
-    document.getElementById('formulario-diseno')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function cancelarEdicionDiseno() {
-    setDisenoEditando(null);
-    setDiseno(disenoVacio);
-  }
-
-  async function guardarDiseno(event) {
-    event.preventDefault();
-    setGuardando(true);
-    setMensaje(null);
-    try {
-      const resultado = disenoEditando
-        ? await actualizarDiseno(disenoEditando, { ...diseno, precioBase: Number(diseno.precioBase) })
-        : await crearDiseno({ ...diseno, precioBase: Number(diseno.precioBase) });
-      setMensaje({ tipo: 'exito', texto: resultado.mensaje });
-      cancelarEdicionDiseno();
-      await cargarDatos();
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error.message });
-    } finally {
-      setGuardando(false);
-    }
-  }
-
-  async function borrarDiseno(item) {
-    if (!window.confirm(`¿Eliminar el diseño “${item.nombre}”?`)) return;
-    setMensaje(null);
-    try {
-      const resultado = await eliminarDiseno(item.id);
-      setMensaje({ tipo: 'exito', texto: resultado.mensaje });
-      if (disenoEditando === item.id) cancelarEdicionDiseno();
       await cargarDatos();
     } catch (error) {
       setMensaje({ tipo: 'error', texto: error.message });
@@ -269,51 +211,7 @@ function App() {
         </form>
       </section>
 
-      <section className="panel-lista panel-disenos" id="disenos">
-        <div className="encabezado-seccion">
-          <div><span className="etiqueta">CATÁLOGO</span><h2>Diseños disponibles</h2></div>
-          <span className="contador">{disenos.length} activos</span>
-        </div>
-        {todosDisenos.length === 0 ? (
-          <div className="estado-vacio estado-vacio-compacto">
-            <span className="vacio-icono">✦</span>
-            <h3>Agrega tu primer diseño</h3>
-            <p>Los diseños activos aparecerán en el selector del formulario de pedidos.</p>
-          </div>
-        ) : (
-          <div className="tabla-contenedor">
-            <table>
-              <thead><tr><th>DISEÑO</th><th>COLORES</th><th>PRECIO BASE</th><th>ESTADO</th><th><span className="solo-lector">Acciones</span></th></tr></thead>
-              <tbody>{todosDisenos.map((item) => (
-                <tr key={item.id}>
-                  <td><span className="cliente-nombre">{item.nombre}</span><span className="cliente-id">{item.estilo}</span></td>
-                  <td>{item.colores}</td>
-                  <td>{Number(item.precioBase).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })}</td>
-                  <td><span className={`estado-pedido ${item.estado === 'activo' ? 'estado-completado' : 'estado-cancelado'}`}><span />{item.estado === 'activo' ? 'Activo' : 'Inactivo'}</span></td>
-                  <td><div className="acciones"><button type="button" className="boton-icono" onClick={() => editarDiseno(item)} aria-label={`Editar diseño ${item.nombre}`} title="Editar">✎</button><button type="button" className="boton-icono boton-eliminar" onClick={() => borrarDiseno(item)} aria-label={`Eliminar diseño ${item.nombre}`} title="Eliminar">⌫</button></div></td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-        )}
-        <div className="formulario-diseno" id="formulario-diseno">
-          <div className="encabezado-formulario-diseno">
-            <div><span className="etiqueta">{disenoEditando ? 'ACTUALIZAR' : 'NUEVO DISEÑO'}</span><h3>{disenoEditando ? 'Editar diseño' : 'Registrar diseño'}</h3></div>
-            {disenos.length > 0 && <span className="nota-selector">Los diseños activos aparecen en el selector de pedidos.</span>}
-          </div>
-          <form className="formulario" onSubmit={guardarDiseno}>
-            <label>Nombre del diseño<input name="nombre" value={diseno.nombre} onChange={cambiarCampoDiseno} placeholder="Ej. Aurora" maxLength="100" required /></label>
-            <label>Estilo<input name="estilo" value={diseno.estilo} onChange={cambiarCampoDiseno} placeholder="Ej. Urbano" maxLength="80" required /></label>
-            <label>Colores<input name="colores" value={diseno.colores} onChange={cambiarCampoDiseno} placeholder="Ej. Blanco y verde" maxLength="120" required /></label>
-            <label>Precio base (COP)<input type="number" name="precioBase" value={diseno.precioBase} onChange={cambiarCampoDiseno} placeholder="Ej. 180000" min="1" step="1000" required /></label>
-            <label>Disponibilidad<select name="estado" value={diseno.estado} onChange={cambiarCampoDiseno}><option value="activo">Activo · disponible para pedidos</option><option value="inactivo">Inactivo</option></select></label>
-            <div className="acciones-formulario">
-              {disenoEditando && <button type="button" className="boton boton-secundario" onClick={cancelarEdicionDiseno}>Cancelar edición</button>}
-              <button type="submit" className="boton boton-principal" disabled={guardando}>{guardando ? 'Guardando…' : disenoEditando ? 'Guardar diseño' : 'Agregar diseño'}</button>
-            </div>
-          </form>
-        </div>
-      </section>
+      <DisenosPanel onCambio={cargarDatos} />
 
       <footer className="pie"><span>PERSONALIZACIÓN DE SNEAKERS</span><span>Diseños activos disponibles: {disenos.length}</span></footer>
     </main>
