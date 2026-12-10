@@ -1,51 +1,65 @@
-const COLUMNAS = `d.id, d.nombre, d.estilo, d.colores, d.precio_base, d.estado,
-  (SELECT COUNT(*) FROM pedidos p WHERE p.diseno_id = d.id) AS pedidos_asociados`;
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-export function mapearDiseno(fila) {
-  return {
-    id: fila.id,
-    nombre: fila.nombre,
-    estilo: fila.estilo,
-    colores: fila.colores,
-    precioBase: fila.precio_base,
-    estado: fila.estado,
-    pedidosAsociados: fila.pedidos_asociados
-  };
+export async function consultarEstadoApi() {
+  const respuesta = await fetch(`${API_URL}/health`);
+
+  if (!respuesta.ok) {
+    throw new Error(`La API respondió con el estado ${respuesta.status}.`);
+  }
+
+  return respuesta.json();
 }
 
-export function listarDisenos(db, { incluirInactivos = false } = {}) {
-  const filtro = incluirInactivos ? '' : "WHERE d.estado = 'activo'";
-  return db.prepare(`SELECT ${COLUMNAS} FROM disenos d ${filtro} ORDER BY d.nombre`).all().map(mapearDiseno);
+async function solicitar(ruta, opciones = {}) {
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}`, {
+      ...opciones,
+      headers: { 'Content-Type': 'application/json', ...opciones.headers }
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Comprueba que la API esté iniciada.');
+  }
+
+  const datos = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    const detalle = datos.errores ? Object.values(datos.errores).join(' ') : '';
+    const error = new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
+    error.estado = respuesta.status;
+    error.errores = datos.errores;
+    throw error;
+  }
+  return datos;
 }
 
-export function buscarDiseno(db, id) {
-  const fila = db.prepare(`SELECT ${COLUMNAS} FROM disenos d WHERE d.id = ?`).get(id);
-  return fila ? mapearDiseno(fila) : null;
+export function consultarPedidos() {
+  return solicitar('/pedidos');
 }
 
-export function crearDiseno(db, datos) {
-  const resultado = db.prepare(`
-    INSERT INTO disenos (nombre, estilo, colores, precio_base, estado)
-    VALUES (@nombre, @estilo, @colores, @precioBase, @estado)
-  `).run(datos);
-  return buscarDiseno(db, Number(resultado.lastInsertRowid));
+export function consultarDisenos(incluirInactivos = false) {
+  return solicitar(`/disenos${incluirInactivos ? '?incluirInactivos=true' : ''}`);
 }
 
-export function actualizarDiseno(db, id, datos) {
-  const resultado = db.prepare(`
-    UPDATE disenos SET nombre = @nombre, estilo = @estilo, colores = @colores,
-      precio_base = @precioBase, estado = @estado
-    WHERE id = @id
-  `).run({ ...datos, id });
-  return resultado.changes ? buscarDiseno(db, id) : null;
+export function crearDiseno(diseno) {
+  return solicitar('/disenos', { method: 'POST', body: JSON.stringify(diseno) });
 }
 
-// Devuelve { resultado: 'eliminado' | 'no_existe' | 'con_pedidos' }.
-// Se revisa antes de borrar para no depender solo del error de la llave foránea.
-export function eliminarDiseno(db, id) {
-  const diseno = buscarDiseno(db, id);
-  if (!diseno) return { resultado: 'no_existe' };
-  if (diseno.pedidosAsociados > 0) return { resultado: 'con_pedidos', pedidosAsociados: diseno.pedidosAsociados };
-  db.prepare('DELETE FROM disenos WHERE id = ?').run(id);
-  return { resultado: 'eliminado' };
+export function actualizarDiseno(id, diseno) {
+  return solicitar(`/disenos/${id}`, { method: 'PUT', body: JSON.stringify(diseno) });
+}
+
+export function eliminarDiseno(id) {
+  return solicitar(`/disenos/${id}`, { method: 'DELETE' });
+}
+
+export function crearPedido(pedido) {
+  return solicitar('/pedidos', { method: 'POST', body: JSON.stringify(pedido) });
+}
+
+export function actualizarPedido(id, pedido) {
+  return solicitar(`/pedidos/${id}`, { method: 'PUT', body: JSON.stringify(pedido) });
+}
+
+export function eliminarPedido(id) {
+  return solicitar(`/pedidos/${id}`, { method: 'DELETE' });
 }
