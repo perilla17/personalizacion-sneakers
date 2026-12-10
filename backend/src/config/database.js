@@ -6,9 +6,12 @@ import { fileURLToPath } from 'node:url';
 
 const archivoActual = fileURLToPath(import.meta.url);
 const carpetaBackend = resolve(dirname(archivoActual), '../..');
-const rutaBaseDatos = resolve(carpetaBackend, process.env.DB_PATH || './data/sneakers.sqlite');
+const enMemoria = process.env.DB_PATH === ':memory:';
+const rutaBaseDatos = enMemoria
+  ? ':memory:'
+  : resolve(carpetaBackend, process.env.DB_PATH || './data/sneakers.sqlite');
 
-mkdirSync(dirname(rutaBaseDatos), { recursive: true });
+if (!enMemoria) mkdirSync(dirname(rutaBaseDatos), { recursive: true });
 
 const db = new Database(rutaBaseDatos);
 db.pragma('foreign_keys = ON');
