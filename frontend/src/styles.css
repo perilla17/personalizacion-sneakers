@@ -145,3 +145,10 @@ td:last-child, th:last-child { padding-right: 24px; }
   .acciones-formulario .boton { width: 100%; }
   .pie { flex-direction: column; gap: 8px; }
 }
+/* Diseños: filtros, avisos con acción y errores por campo */
+.filtros-disenos { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.filtro { padding: 6px 12px; border: 1px solid #dfe5dd; border-radius: 999px; background: white; color: #425c48; font: inherit; font-size: .78rem; cursor: pointer; }
+.filtro-activo { border-color: #2e6840; background: #f0f8f1; color: #2e6840; font-weight: 600; }
+.aviso-diseno { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 24px 16px; }
+.error-campo { color: #9e3932; font-size: .72rem; font-weight: 400; }
+input[aria-invalid="true"] { border-color: #d98b84; }
