@@ -1,3 +1,5 @@
+import { clienteSupabase } from './supabase.js';
+
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export async function consultarEstadoApi() {
@@ -11,11 +13,24 @@ export async function consultarEstadoApi() {
 }
 
 async function solicitar(ruta, opciones = {}) {
+  if (!clienteSupabase) {
+    throw new Error('La autenticación no está configurada. Revisa frontend/.env.');
+  }
+
+  const { data: sesionData, error: sesionError } = await clienteSupabase.auth.getSession();
+  if (sesionError || !sesionData.session?.access_token) {
+    throw new Error('Inicia sesión para consultar o modificar diseños y pedidos.');
+  }
+
   let respuesta;
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       ...opciones,
-      headers: { 'Content-Type': 'application/json', ...opciones.headers }
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + sesionData.session.access_token,
+        ...opciones.headers
+      }
     });
   } catch {
     throw new Error('No se pudo conectar con el servidor. Comprueba que la API esté iniciada.');
