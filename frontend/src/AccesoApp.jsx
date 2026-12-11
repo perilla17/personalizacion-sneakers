@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import App from './App.jsx';
 import { clienteSupabase, supabaseConfigurado } from './services/supabase.js';
 
