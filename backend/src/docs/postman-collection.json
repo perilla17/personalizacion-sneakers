@@ -40,6 +40,10 @@
     {
       "key": "pedidoId",
       "value": "1"
+    },
+    {
+      "key": "frontendUrl",
+      "value": "http://127.0.0.1:5173"
     }
   ],
   "item": [
@@ -83,6 +87,33 @@
               }
             }
           ]
+        },
+        {
+          "name": "Solicitar recuperación de contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{supabasePublishableKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{supabaseUrl}}/auth/v1/recover?redirect_to={{frontendUrl}}",
+            "description": "Supabase envía el enlace de recuperación. frontendUrl debe estar permitido en Authentication > URL Configuration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
