@@ -35,6 +35,7 @@ function PantallaAcceso({
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
+  const [contrasenaActualizada, setContrasenaActualizada] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
@@ -42,6 +43,7 @@ function PantallaAcceso({
     setModo(nuevoModo);
     setContrasena('');
     setConfirmacion('');
+    setContrasenaActualizada(false);
     setMensaje('');
   }
 
@@ -77,9 +79,9 @@ function PantallaAcceso({
         if (error) throw error;
         setContrasena('');
         setConfirmacion('');
-        cambiarModo('ingresar');
-        setMensaje('Contraseña actualizada. Inicia sesión con tu nueva contraseña.');
-        if (onPasswordUpdated) await onPasswordUpdated();
+        setContrasenaActualizada(true);
+        setMensaje('Contraseña actualizada. Continúa para iniciar sesión con la nueva contraseña.');
+        return;
       } else if (modo === 'registro') {
         const { data, error } = await clienteSupabase.auth.signUp({
           email: correo.trim(),
@@ -124,6 +126,13 @@ function PantallaAcceso({
           <div className="acceso-ayuda" role="status">
             Copia VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en frontend/.env.
             Usa las credenciales del mismo proyecto en backend/.env y reinicia npm run dev.
+          </div>
+        ) : contrasenaActualizada ? (
+          <div className="acceso-formulario">
+            <p className="acceso-mensaje" role="status">{mensaje}</p>
+            <button className="boton boton-principal acceso-submit" type="button" onClick={onPasswordUpdated}>
+              Volver a iniciar sesión
+            </button>
           </div>
         ) : (
           <form className="acceso-formulario" onSubmit={enviarFormulario}>
