@@ -176,6 +176,7 @@ Supabase Auth gestiona identidad y sesión; SQLite almacena los datos del taller
 - Colección: backend/src/docs/postman-collection.json
 - Guía de autenticación y recuperación: docs/AUTENTICACION_SUPABASE.md
 - Capas y sustentación: docs/ARQUITECTURA_Y_SUSTENTACION.md
+- Guion de defensa y demostración: docs/DEFENSA_Y_DEMOSTRACION.md
 - Recorrido manual: docs/GUIA_REVISION_MANUAL.md
 
 En Postman completa baseUrl, supabaseUrl, supabasePublishableKey, email y password. Ejecuta primero la solicitud de inicio de sesión para guardar accessToken. Las operaciones de negocio requieren un token de una cuenta admin. Para probar recuperación, completa frontendUrl y asegúrate de permitir ese origen en Supabase.
