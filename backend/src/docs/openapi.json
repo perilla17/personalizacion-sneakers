@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API de Personalización de Sneakers",
-    "version": "1.2.0",
-    "description": "API para gestionar diseños y pedidos de NoeKicks. Las rutas de negocio exigen token Bearer de Supabase y rol de administrador."
+    "version": "1.3.0",
+    "description": "API de NoeKicks para gestionar diseños y pedidos. Las rutas HTTP delegan en controladores y servicios; los datos se validan antes de acceder a SQLite. La API exige token Bearer de Supabase y app_metadata.role = admin para las operaciones de negocio. El registro, inicio y recuperación de contraseña se realizan con Supabase Auth desde el cliente."
   },
   "servers": [
     {
