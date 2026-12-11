@@ -303,3 +303,21 @@ input[aria-invalid="true"] { border-color: #ff8d85; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Ayuda visual para el registro y la recuperación de contraseña */
+.acceso-ayuda-contrasena {
+  margin-top: -2px;
+  color: #8d9d98;
+  font-size: .72rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.acceso-formulario .acceso-cambiar {
+  min-height: 34px;
+}
+.acceso-formulario .acceso-submit:focus-visible,
+.acceso-cambiar:focus-visible {
+  outline: 2px solid #c8ff70;
+  outline-offset: 3px;
+}
