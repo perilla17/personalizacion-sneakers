@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validarDiseno, convertirPrecio, validarId } from '../src/validators/disenos.validator.js';
+import { validarDiseno, convertirPrecio, validarId } from '../validators/disenos.validator.js';
 
 const valido = { nombre: 'Aurora', estilo: 'Urbano', colores: 'Blanco y verde', precioBase: 180000 };
 
