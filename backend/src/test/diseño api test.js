@@ -9,7 +9,7 @@ let servidor;
 let base;
 
 before(async () => {
-  const { default: app } = await import('../src/app.js');
+  const { default: app } = await import('../app.js');
   servidor = app.listen(0, '127.0.0.1');
   await new Promise((listo) => servidor.once('listening', listo));
   base = `http://127.0.0.1:${servidor.address().port}/api`;
