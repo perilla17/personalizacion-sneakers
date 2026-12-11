@@ -13,16 +13,20 @@ const app = express();
 const openApi = JSON.parse(
   readFileSync(new URL('./docs/openapi.json', import.meta.url), 'utf8')
 );
-const origenesPermitidos = (process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origen) => origen.trim())
-  .filter(Boolean);
+const origenesPermitidos = new Set([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(process.env.FRONTEND_ORIGIN || '')
+    .split(',')
+    .map((origen) => origen.trim())
+    .filter(Boolean)
+]);
 
 app.disable('x-powered-by');
 
 app.use(cors({
   origin(origen, callback) {
-    if (!origen || origenesPermitidos.includes(origen)) return callback(null, true);
+    if (!origen || origenesPermitidos.has(origen)) return callback(null, true);
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
