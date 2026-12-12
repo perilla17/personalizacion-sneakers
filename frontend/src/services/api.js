@@ -1,3 +1,5 @@
+import { clienteSupabase } from './supabase.js';
+
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export async function consultarEstadoApi() {
@@ -11,11 +13,24 @@ export async function consultarEstadoApi() {
 }
 
 async function solicitar(ruta, opciones = {}) {
+  if (!clienteSupabase) {
+    throw new Error('La autenticación no está configurada. Revisa frontend/.env.');
+  }
+
+  const { data: sesionData, error: sesionError } = await clienteSupabase.auth.getSession();
+  if (sesionError || !sesionData.session?.access_token) {
+    throw new Error('Inicia sesión para consultar o modificar diseños y pedidos.');
+  }
+
   let respuesta;
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       ...opciones,
-      headers: { 'Content-Type': 'application/json', ...opciones.headers }
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + sesionData.session.access_token,
+        ...opciones.headers
+      }
     });
   } catch {
     throw new Error('No se pudo conectar con el servidor. Comprueba que la API esté iniciada.');
@@ -24,10 +39,7 @@ async function solicitar(ruta, opciones = {}) {
   const datos = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) {
     const detalle = datos.errores ? Object.values(datos.errores).join(' ') : '';
-    const error = new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
-    error.estado = respuesta.status;
-    error.errores = datos.errores;
-    throw error;
+    throw new Error([datos.mensaje, detalle].filter(Boolean).join(' ') || 'No fue posible completar la operación. Inténtalo de nuevo.');
   }
   return datos;
 }

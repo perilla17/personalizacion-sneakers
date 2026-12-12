@@ -22,4 +22,12 @@ const esquema = readFileSync(
 );
 db.exec(esquema);
 
+// Migración para bases creadas antes de existir el rol usuario:
+// agrega la columna que relaciona cada pedido con la cuenta que lo creó.
+const columnasPedidos = db.prepare('PRAGMA table_info(pedidos)').all();
+if (!columnasPedidos.some((columna) => columna.name === 'usuario_id')) {
+  db.exec('ALTER TABLE pedidos ADD COLUMN usuario_id TEXT');
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_pedidos_usuario_id ON pedidos(usuario_id)');
+
 export default db;

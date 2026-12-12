@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
   fecha TEXT NOT NULL,
   estado TEXT NOT NULL CHECK (estado IN ('pendiente', 'en_proceso', 'completado', 'cancelado')) DEFAULT 'pendiente',
   creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  usuario_id TEXT,
   FOREIGN KEY (diseno_id) REFERENCES disenos(id) ON DELETE RESTRICT
 );
 

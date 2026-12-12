@@ -1,11 +1,12 @@
 import { validarDiseno, validarId } from '../validators/disenos.validator.js';
 import * as servicio from '../services/disenos.service.js';
+import { esAdmin } from '../middleware/auth.middleware.js';
 
 const ID_INVALIDO = { mensaje: 'El identificador del diseño no es válido.' };
 const NO_ENCONTRADO = { mensaje: 'No se encontró el diseño.' };
 
 export function listar(req, res) {
-  const incluirInactivos = req.query.incluirInactivos === 'true';
+  const incluirInactivos = esAdmin(req.user) && req.query.incluirInactivos === 'true';
   return res.json(servicio.listarDisenos(req.app.locals.db, { incluirInactivos }));
 }
 
@@ -13,7 +14,10 @@ export function obtener(req, res) {
   const id = validarId(req.params.id);
   if (!id) return res.status(400).json(ID_INVALIDO);
   const diseno = servicio.buscarDiseno(req.app.locals.db, id);
-  return diseno ? res.json(diseno) : res.status(404).json(NO_ENCONTRADO);
+  if (!diseno || (diseno.estado !== 'activo' && !esAdmin(req.user))) {
+    return res.status(404).json(NO_ENCONTRADO);
+  }
+  return res.json(diseno);
 }
 
 export function crear(req, res) {
