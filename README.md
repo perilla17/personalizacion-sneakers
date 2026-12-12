@@ -21,6 +21,8 @@ NoeKicks es una aplicación full-stack para administrar diseños de sneakers per
 
 ## Instalación local
 
+> Importante: el proyecto usa Vite, por eso las variables del frontend empiezan por `VITE_`. Los nombres como `NEXT_PUBLIC_...` (de Next.js) no funcionan aquí. Las variables del backend no llevan prefijo.
+
 Desde PowerShell, abre la carpeta raíz del repositorio y ejecuta:
 
 ~~~powershell
@@ -49,7 +51,11 @@ SUPABASE_URL=https://TU-PROJECT-REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICABLE
 ~~~
 
+Los dos archivos `.env` deben estar en `frontend/.env` y `backend/.env` (no en la raíz) y sus valores no deben quedar vacíos. Obtén la URL y la clave publicable en Supabase → Project Settings → API (o API Keys), o pídelas a quien creó el proyecto. La cadena de conexión `postgresql://...` de Supabase **no se usa**: los datos del taller están en SQLite.
+
 Usa el mismo proyecto Supabase y su clave publicable en ambos archivos. No reemplaces la clave publicable por una clave service_role. No publiques los archivos .env ni contraseñas reales.
+
+Vite usa el puerto 5173, pero si está ocupado elige el siguiente (5174, 5175...). Si tu frontend corre en otro puerto, agrégalo a `FRONTEND_ORIGIN` (con `localhost` y `127.0.0.1`) y a las Redirect URLs de Supabase. Cierra los procesos viejos de Node para evitar que se acumulen puertos.
 
 Si ya habías creado backend/.env antes de actualizar el repositorio, confirma que FRONTEND_ORIGIN incluya localhost y 127.0.0.1. Los archivos .env son locales y Git no los actualiza.
 
@@ -61,6 +67,7 @@ En el Dashboard del proyecto, abre Authentication → URL Configuration y agrega
 
 - http://127.0.0.1:5173
 - http://localhost:5173
+- Si Vite usa otro puerto, agrega también ese (por ejemplo 5174).
 
 La aplicación devuelve el enlace de recuperación al origen desde el que se solicitó. Cuando despliegues la aplicación, agrega también el dominio publicado.
 
@@ -145,6 +152,50 @@ Ejemplo de pedido:
 
 Los campos obligatorios son cliente, disenoId, talla y fecha. Los estados permitidos son pendiente, en_proceso, completado y cancelado. El diseño asociado debe existir y estar activo. La API devuelve errores de validación con el campo que debe corregirse. Un diseño con pedidos asociados no se elimina; se puede marcar inactivo para conservar el historial.
 
+## Datos de prueba con Postman
+
+La base SQLite no tiene tabla de clientes: el cliente es un campo de texto de cada pedido. Para cargar datos de ejemplo importa `backend/src/docs/postman-datos-de-prueba.json` en Postman y ejecuta en orden:
+
+1. Dos diseños: `POST {{baseUrl}}/api/disenos` (uno por solicitud).
+2. Cuatro pedidos (cuatro clientes): `POST {{baseUrl}}/api/pedidos` (uno por solicitud).
+3. Verifica con `GET {{baseUrl}}/api/pedidos`.
+
+Cada solicitud lleva **un solo objeto JSON** en el body (raw → JSON). Pegar dos objetos juntos produce el error "El cuerpo de la solicitud no contiene JSON válido". Ejemplo de diseño:
+
+~~~json
+{
+  "nombre": "Aurora Runner",
+  "estilo": "Deportivo",
+  "colores": "Blanco y verde neón",
+  "precioBase": 180000
+}
+~~~
+
+Para ver el contenido de `backend/data/sneakers.sqlite` en VS Code instala la extensión SQLite Viewer (`qwtel.sqlite-viewer`). No edites el archivo `.sqlite` a mano.
+
+### Pruebas locales sin iniciar sesión (solo desarrollo)
+
+Las rutas de negocio exigen token y rol admin. Para probarlas en Postman sin cuenta admin, agrega temporalmente a `backend/.env`:
+
+~~~env
+NODE_ENV=test
+AUTH_TEST_BYPASS=true
+~~~
+
+Reinicia `npm run dev`. Estas variables **desactivan la seguridad de la API**: úsalas solo en tu equipo, elimínalas al terminar y nunca las uses en un despliegue. Los archivos `.env` no se suben a Git.
+
+## Solución de problemas
+
+| Síntoma | Causa y solución |
+|---|---|
+| La pantalla dice "Configura el acceso" | `frontend/.env` no existe, tiene las variables vacías o usa nombres sin `VITE_`. Llénalo y reinicia `npm run dev`; recarga con Ctrl + Shift + R. |
+| Postman responde 404 | Estás llamando al puerto del frontend. La API está en `http://127.0.0.1:3000/api/...`. |
+| 400 "no contiene JSON válido" | El body tiene más de un objeto, comas sobrantes o comillas mal cerradas. Envía un solo objeto por solicitud. |
+| 401 "Debes iniciar sesión" | Falta el token Bearer de Supabase. Inicia sesión o usa el modo de pruebas locales de arriba y reinicia el servidor. |
+| 403 "no tiene permiso de administrador" | La cuenta no tiene rol admin. Asígnalo con el SQL de la sección de Supabase y vuelve a iniciar sesión. |
+| Error de CORS o red desde el navegador | El puerto del frontend no está en `FRONTEND_ORIGIN`. Agrégalo y reinicia. |
+| Los cambios del `.env` no se aplican | Vite y Node leen el `.env` solo al arrancar. Detén todo con Ctrl + C y ejecuta `npm run dev`. |
+
 ## Arquitectura
 
 La API separa responsabilidades para facilitar mantenimiento y explicación:
@@ -194,6 +245,8 @@ El primero ejecuta las pruebas existentes del backend. El segundo genera la comp
 
 ## Seguridad
 
+- Nunca subas `AUTH_TEST_BYPASS=true` ni `NODE_ENV=test` a un entorno publicado.
+- No compartas la contraseña de la base de datos de Postgres de Supabase ni uses "Reset database password"; este proyecto no la necesita.
 - Mantén los archivos .env en local y confirma con git status que no estén preparados para commit.
 - Usa solamente claves publicables en el frontend.
 - No pongas claves service_role, contraseñas ni tokens en el repositorio, capturas o documentación.
